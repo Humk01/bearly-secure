@@ -64,7 +64,7 @@ func New(database *sql.DB, logger *logging.Logger, options Options) (*Applicatio
 	if options.FixtureDirectory == "" {
 		options.FixtureDirectory = filepath.Join(options.DataDirectory, "fixtures")
 	}
-	if options.MaxUploadBytes <= 0 {
+	if options.MaxUploadBytes <= 	0 {
 		return nil, fmt.Errorf("maximum upload size must be positive")
 	}
 	uploadDirectory := filepath.Join(options.DataDirectory, "uploads")
