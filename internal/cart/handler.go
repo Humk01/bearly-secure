@@ -187,10 +187,30 @@ func makeItemViews(items []Item) []itemView {
 }
 
 func parseQuantity(value string, minimum int64) (int64, bool) {
-	parsed, err := strconv.ParseFloat(value, 64)
-	if err != nil || math.IsNaN(parsed) || math.IsInf(parsed, 0) || parsed != math.Trunc(parsed) {
+	number, got := intCheck(value)
+	if got != true{
 		return 0, false
 	}
-	quantity := int64(parsed)
+	if math.IsNaN(number) || math.IsInf(number, 0) || number != math.Trunc(number) {
+		return 0, false
+	}
+	quantity := int64(number)
 	return quantity, quantity >= minimum && quantity <= MaximumQuantity
+}
+
+func intCheck(value string) (float64, bool) {
+	if value == "0" {
+		return 0, true
+	}
+
+	if len(value) == 0 || len(value) > 2 || value[0] == '0' {
+		return 0, false
+	}
+
+	parsed, err := strconv.ParseFloat(value, 64)
+	if err != nil || math.IsNaN(parsed) || math.IsInf(parsed, 0) || parsed != math.Trunc(parsed) || parsed < 1 || parsed > 99 {
+		return 0, false
+	}
+
+	return parsed, true
 }
