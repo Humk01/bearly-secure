@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"mime"
 	"os"
 	"path/filepath"
@@ -68,6 +69,10 @@ func ExtractTaxDocumentArchive(encryptionKeyring Keyring, contents []byte, extra
 	plannedEntries := make([]plannedArchiveEntry, 0, len(archiveReader.File))
 	for _, entry := range archiveReader.File {
 		entryDestination := filepath.Join(importDirectory, entry.Name)
+		found := isInsideDirectory(importDirectory, entryDestination)
+		if filepath.IsAbs(entry.Name) || strings.Contains(entry.Name, "\\") || !found || entry.Mode()&fs.ModeSymlink != 0{
+			return ExtractedTaxDocumentArchive{}, &ArchiveImportError{Message: "Archive contains an invalid File path", StatusCode: 400}
+		}
 		if isIgnoredArchiveEntry(entry.Name) {
 			continue
 		}
@@ -186,4 +191,12 @@ func discardArchiveAfterWriteFailure(archive ExtractedTaxDocumentArchive, err er
 		return ExtractedTaxDocumentArchive{}, errors.Join(err, discardErr)
 	}
 	return ExtractedTaxDocumentArchive{}, err
+}
+
+func isInsideDirectory(directory, candidatePath string) bool {
+	path, err := filepath.Rel(directory, candidatePath)
+	if err != nil || path=="." || path==".." || strings.HasPrefix(path, ".."+string(filepath.Separator)){
+		return false
+	}
+	return true
 }
