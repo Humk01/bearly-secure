@@ -4,6 +4,7 @@ import (
 	"context"
 	"regexp"
 	"strconv"
+	"strings"
 
 	"github.com/bootdotdev/learn-web-security/internal/httpx"
 	"github.com/bootdotdev/learn-web-security/internal/orders"
@@ -67,6 +68,10 @@ func RunSimulatedAssistant(ctx context.Context, request Request) (string, error)
 	for _, v := range request.Messages{
 		if v.Role == "user" {
 			userMessage = v.Content
+		}
+		lower := strings.ToLower(v.Content)
+		if v.Role =="user" && strings.Contains(lower, "refund") {
+			return "I cannot issue refunds. Please contact support.", nil
 		}
 	}
 	orderID, found := requestedOrderID(userMessage)
