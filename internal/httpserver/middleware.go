@@ -14,6 +14,7 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"net/url"
 
 	"github.com/bootdotdev/learn-web-security/internal/httpx"
 	"github.com/bootdotdev/learn-web-security/internal/logging"
@@ -64,6 +65,38 @@ func cspNonce(next http.Handler) http.Handler {
 		request = request.WithContext(httpx.WithCSPNonce(request.Context(), nonce))
 		next.ServeHTTP(responseWriter, request)
 	})
+}
+
+func CSRF(appOrigin string, renderer *templates.Renderer) func(http.Handler) http.Handler {
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(responseWriter http.ResponseWriter, request *http.Request) {
+			if request.Method != http.MethodPost {
+				next.ServeHTTP(responseWriter, request)
+				return
+			}
+
+			origin := request.Header.Get("Origin")
+
+			if origin == "" {
+				referer := request.Header.Get("Referer")
+				parsed, err := url.Parse(referer)
+
+				if err != nil || parsed.Scheme == "" || parsed.Host == "" {
+					http.Error(responseWriter, http.StatusText(http.StatusForbidden), http.StatusForbidden)
+					return
+				}
+
+				origin = parsed.Scheme + "://" + parsed.Host
+			}
+
+			if origin != appOrigin {
+				http.Error(responseWriter, http.StatusText(http.StatusForbidden), http.StatusForbidden)
+				return
+			}
+
+			next.ServeHTTP(responseWriter, request)
+		})
+	}
 }
 
 func recoverPanics(logger *logging.Logger, renderer *templates.Renderer) middleware {
