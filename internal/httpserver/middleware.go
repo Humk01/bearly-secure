@@ -101,9 +101,13 @@ func CSRF(appOrigin string, renderer *templates.Renderer) func(http.Handler) htt
 
 func cspMiddleware (next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		nonce := httpx.CSPNonce(r.Context())
 		w.Header().Set(
-			"Content-Security-Policy",
-			"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'",
+    	"Content-Security-Policy",
+        fmt.Sprintf(
+         "default-src 'self'; script-src 'self' 'nonce-%s'; style-src 'self'; img-src 'self' data:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'",
+        nonce,
+    ),
 		)
 		next.ServeHTTP(w, r)
 	})
