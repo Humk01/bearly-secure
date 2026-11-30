@@ -103,12 +103,13 @@ func cspMiddleware (next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		nonce := httpx.CSPNonce(r.Context())
 		w.Header().Set(
-    	"Content-Security-Policy",
-        fmt.Sprintf(
-         "default-src 'self'; script-src 'self' 'nonce-%s'; style-src 'self'; img-src 'self' data:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'",
-        nonce,
-    ),
+	    	"Content-Security-Policy",
+	        fmt.Sprintf(
+	         "default-src 'self'; script-src 'self' 'nonce-%s'; style-src 'self'; img-src 'self' data:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+	        nonce,
+	    ),
 		)
+		w.Header().Set("X-Frame-Options", "SAMEORIGIN")
 		next.ServeHTTP(w, r)
 	})
 }
