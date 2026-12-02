@@ -23,13 +23,6 @@ import (
 
 type middleware func(http.Handler) http.Handler
 
-func contentTypeOptions(next http.Handler) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("X-Content-Type-Options", "nosniff")
-		next.ServeHTTP(w, r)
-	})
-}
-
 func applyMiddleware(handler http.Handler, middlewareChain ...middleware) http.Handler {
 	for _, currentMiddleware := range slices.Backward(middlewareChain) {
 		handler = currentMiddleware(handler)
@@ -99,9 +92,10 @@ func CSRF(appOrigin string, renderer *templates.Renderer) func(http.Handler) htt
 	}
 }
 
-func cspMiddleware (next http.Handler) http.Handler {
+func securityHeader(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		nonce := httpx.CSPNonce(r.Context())
+		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.Header().Set(
 	    	"Content-Security-Policy",
 	        fmt.Sprintf(
@@ -110,6 +104,14 @@ func cspMiddleware (next http.Handler) http.Handler {
 	    ),
 		)
 		w.Header().Set("X-Frame-Options", "SAMEORIGIN")
+		w.Header().Set("Referrer-Policy", "strict-origin-when-cross-origin")
+		w.Header().Set("Cross-Origin-Opener-Policy", "same-origin")
+		w.Header().Set("Cross-Origin-Resource-Policy", "same-origin")
+		w.Header().Set("Origin-Agent-Cluster", "?1")
+		w.Header().Set("X-DNS-Prefetch-Control", "off")
+		w.Header().Set("X-Download-Options", "noopen")
+		w.Header().Set("X-Permitted-Cross-Domain-Policies", "none")
+		w.Header().Set("X-XSS-Protection", "0")
 		next.ServeHTTP(w, r)
 	})
 }
