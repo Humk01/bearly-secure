@@ -313,7 +313,7 @@ func (handler *authHandler) RequestPasswordReset(responseWriter http.ResponseWri
 		"resetToken": resetToken.Value,
 		"resetLink":  resetLink,
 	})
-	if err := handler.renderPasswordResetRequest(responseWriter, http.StatusOK, true,  "If an account exists for that email, Bear Mail will send a reset link shortly.", ""); err != nil {
+	if err := handler.renderPasswordResetRequest(responseWriter, http.StatusOK, true, "If an account exists for that email, Bear Mail will send a reset link shortly.", ""); err != nil {
 		handler.internalError(responseWriter, request, err)
 	}
 }

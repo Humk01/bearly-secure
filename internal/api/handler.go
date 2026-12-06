@@ -23,7 +23,6 @@ type orderItemResponse struct {
 	ProductName string `json:"product_name"`
 	Quantity    int64  `json:"quantity"`
 	PriceCents  int64  `json:"price_cents"`
-
 }
 type productResponse struct {
 	ProductID   int64  `json:"id"`
@@ -34,10 +33,10 @@ type productResponse struct {
 }
 
 type orderResponse struct {
-	ID         int64               `json:"id"`
-	Status     string              `json:"status"`
-	TotalCents int64               `json:"total_cents"`
-	CreatedAt  string          `json:"created_at"`
+	ID         int64  `json:"id"`
+	Status     string `json:"status"`
+	TotalCents int64  `json:"total_cents"`
+	CreatedAt  string `json:"created_at"`
 }
 type Handler struct {
 	accountStore      *accounts.Store
@@ -87,7 +86,7 @@ func (handler *Handler) Order(responseWriter http.ResponseWriter, request *http.
 		handler.internalError(responseWriter, request, err)
 		return
 	}
-	if !found || order.UserID != orderID{
+	if !found || order.UserID != orderID {
 		httpx.RespondWithJSON(responseWriter, http.StatusNotFound, map[string]string{"error": "Order not found"})
 		return
 	}
@@ -110,8 +109,8 @@ func (handler *Handler) Products(responseWriter http.ResponseWriter, request *ht
 		return
 	}
 	productStruct := make([]productResponse, 0, len(products))
-	for _, product := range products{
-		productStruct = append(productStruct, productResponse{ProductID: product.ID ,ProductName: product.Name, Description: product.Description, ImagePath: product.ImagePath, PriceCents: product.PriceCents})
+	for _, product := range products {
+		productStruct = append(productStruct, productResponse{ProductID: product.ID, ProductName: product.Name, Description: product.Description, ImagePath: product.ImagePath, PriceCents: product.PriceCents})
 	}
 	responseWriter.Header().Set("Access-Control-Allow-Origin", "*")
 	httpx.RespondWithJSON(responseWriter, http.StatusOK, map[string]any{"products": productStruct})
@@ -128,7 +127,7 @@ func (handler *Handler) WarehouseOrders(responseWriter http.ResponseWriter, requ
 	key, found, err := handler.apiStore.FindKey(request.Context(), apiKey)
 	if err != nil {
 		handler.internalError(responseWriter, request, err)
-		return 
+		return
 	}
 	if !found {
 		httpx.RespondWithError(responseWriter, http.StatusUnauthorized, "api key missing or not valid")
@@ -136,7 +135,7 @@ func (handler *Handler) WarehouseOrders(responseWriter http.ResponseWriter, requ
 	}
 	if key.Scope != "orders:read" {
 		httpx.RespondWithError(responseWriter, http.StatusForbidden, "permission denied: missing orders:read scope")
-		return 
+		return
 	}
 	orders, err := handler.orderStore.ListAll(request.Context())
 	if err != nil {

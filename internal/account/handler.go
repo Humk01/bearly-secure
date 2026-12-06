@@ -63,8 +63,8 @@ func (handler *Handler) Page(responseWriter http.ResponseWriter, request *http.R
 		return
 	}
 	handler.logger.Event("account_accessed", map[string]any{
-		"userId": current.User.ID,
-		"email": current.User.Email,
+		"userId":    current.User.ID,
+		"email":     current.User.Email,
 		"expiresAt": formatTimestamp(current.Session.ExpiresAt),
 	})
 	if err := handler.renderPage(responseWriter, http.StatusOK, current, ""); err != nil {
@@ -80,7 +80,7 @@ func (handler *Handler) UpdateEmail(responseWriter http.ResponseWriter, request 
 	password, passwordErr := httpx.FormValue(request, "currentPassword")
 	if passwordErr != nil {
 		handler.errorPage(responseWriter, http.StatusBadRequest, "Invalid Request", "The submitted form is invalid")
-		return 
+		return
 	}
 	if !passwords.Verify(password, current.User.PasswordHash) {
 		if err := handler.renderPage(responseWriter, http.StatusForbidden, current, "Re-enter your current password to change your email."); err != nil {

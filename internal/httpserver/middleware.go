@@ -9,12 +9,12 @@ import (
 	"math"
 	"net"
 	"net/http"
+	"net/url"
 	"slices"
 	"strconv"
 	"strings"
 	"sync"
 	"time"
-	"net/url"
 
 	"github.com/bootdotdev/learn-web-security/internal/httpx"
 	"github.com/bootdotdev/learn-web-security/internal/logging"
@@ -97,11 +97,11 @@ func securityHeader(next http.Handler) http.Handler {
 		nonce := httpx.CSPNonce(r.Context())
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.Header().Set(
-	    	"Content-Security-Policy",
-	        fmt.Sprintf(
-	         "default-src 'self'; script-src 'self' 'nonce-%s'; style-src 'self'; img-src 'self' data:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
-	        nonce,
-	    ),
+			"Content-Security-Policy",
+			fmt.Sprintf(
+				"default-src 'self'; script-src 'self' 'nonce-%s'; style-src 'self'; img-src 'self' data:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+				nonce,
+			),
 		)
 		w.Header().Set("X-Frame-Options", "SAMEORIGIN")
 		w.Header().Set("Referrer-Policy", "strict-origin-when-cross-origin")

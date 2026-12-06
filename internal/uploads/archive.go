@@ -69,7 +69,7 @@ func ExtractTaxDocumentArchive(encryptionKeyring Keyring, contents []byte, extra
 	for _, entry := range archiveReader.File {
 		entryDestination := filepath.Join(importDirectory, entry.Name)
 		found := isInsideDirectory(importDirectory, entryDestination)
-		if filepath.IsAbs(entry.Name) || strings.Contains(entry.Name, "\\") || !found || entry.Mode()&fs.ModeSymlink != 0{
+		if filepath.IsAbs(entry.Name) || strings.Contains(entry.Name, "\\") || !found || entry.Mode()&fs.ModeSymlink != 0 {
 			return ExtractedTaxDocumentArchive{}, &ArchiveImportError{Message: "Archive contains an invalid File path", StatusCode: 400}
 		}
 		if isIgnoredArchiveEntry(entry.Name) {
@@ -194,7 +194,7 @@ func discardArchiveAfterWriteFailure(archive ExtractedTaxDocumentArchive, err er
 
 func isInsideDirectory(directory, candidatePath string) bool {
 	path, err := filepath.Rel(directory, candidatePath)
-	if err != nil || path=="." || path==".." || strings.HasPrefix(path, ".."+string(filepath.Separator)){
+	if err != nil || path == "." || path == ".." || strings.HasPrefix(path, ".."+string(filepath.Separator)) {
 		return false
 	}
 	return true

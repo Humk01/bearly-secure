@@ -134,16 +134,16 @@ func (store *Store) VerifyAndConsume(ctx context.Context, userID int64, code, se
 		return false, nil
 	}
 	timestamp := now.Unix()
-	timeStep := timestamp 
+	timeStep := timestamp
 	result, err := store.queries.ConsumeTOTPStep(ctx, dbgen.ConsumeTOTPStepParams{
 		TimeStep: &timeStep,
-		UserID: userID,
+		UserID:   userID,
 	})
 	if err != nil {
 		return false, err
 	}
 	count, err := result.RowsAffected()
-	
+
 	if err != nil {
 		return false, err
 	}
@@ -154,7 +154,7 @@ func (store *Store) VerifyAndConsume(ctx context.Context, userID int64, code, se
 		return false, fmt.Errorf("unexpectedly consumed %d TOTP steps", count)
 	}
 	return true, nil
-	
+
 }
 
 func (store *Store) ConfirmEnrollment(ctx context.Context, userID int64) ([]string, error) {
@@ -303,7 +303,7 @@ func (store *Store) DeleteChallenge(ctx context.Context, token string) error {
 }
 
 func (store *Store) ConsumeBackupCode(ctx context.Context, userID int64, code string) (bool, error) {
-	result, err := store.queries.ConsumeTOTPBackupCode(ctx, dbgen.ConsumeTOTPBackupCodeParams{UserID: userID, CodeHash: hashToken(code),})
+	result, err := store.queries.ConsumeTOTPBackupCode(ctx, dbgen.ConsumeTOTPBackupCodeParams{UserID: userID, CodeHash: hashToken(code)})
 	if err != nil {
 		return false, fmt.Errorf("consume TOTP backup code: %w", err)
 	}
@@ -312,7 +312,7 @@ func (store *Store) ConsumeBackupCode(ctx context.Context, userID int64, code st
 		return false, fmt.Errorf("count consumed TOTP backup codes: %w", err)
 	}
 	return count == 1, nil
-	
+
 }
 
 func (store *Store) CountRecentRecoveryFailures(ctx context.Context, email string) (int64, error) {

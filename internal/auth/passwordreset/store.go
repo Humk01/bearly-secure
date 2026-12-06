@@ -2,13 +2,13 @@ package passwordreset
 
 import (
 	"context"
+	"crypto/rand"
+	"crypto/sha256"
 	"database/sql"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"time"
-	"encoding/hex"
-	"crypto/sha256"
-	"crypto/rand"
 
 	"github.com/bootdotdev/learn-web-security/internal/database/dbgen"
 )

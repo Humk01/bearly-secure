@@ -4,6 +4,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"io/fs"
 	"math"
 	"net/url"
 	"os"
@@ -11,6 +12,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/joho/godotenv"
 )
 
 const (
@@ -36,6 +39,7 @@ type Config struct {
 	MaxPublicProductResults    int
 	ActiveEncryptionKeyVersion string
 	EncryptionKeys             map[string][32]byte
+	DownloadSigningKey         [32]byte
 }
 
 type AttackerLabConfig struct {
@@ -43,14 +47,75 @@ type AttackerLabConfig struct {
 }
 
 func Load(workingDirectory string) (Config, error) {
-	return Parse(processEnvironment(), workingDirectory)
-}
+	configMap := make(map[string]string)
+	path := filepath.Join(workingDirectory, ".env")
 
+	_, err := os.Stat(path)
+	if err == nil {
+		values, err := godotenv.Read(path)
+		if err != nil {
+			return Config{}, err
+		}
+
+		for key, value := range values {
+			configMap[key] = value
+		}
+	} else if !errors.Is(err, fs.ErrNotExist) {
+		return Config{}, err
+	}
+
+	for _, value := range os.Environ() {
+		key, value, found := strings.Cut(value, "=")
+		if !found {
+			continue
+		}
+
+		configMap[key] = value
+	}
+
+	return Parse(configMap, workingDirectory)
+}
 func LoadAttackerLab(workingDirectory string) (AttackerLabConfig, error) {
-	return ParseAttackerLab(processEnvironment())
+	configMap := make(map[string]string)
+	path := filepath.Join(workingDirectory, ".env")
+
+	_, err := os.Stat(path)
+	if err == nil {
+		values, err := godotenv.Read(path)
+		if err != nil {
+			return AttackerLabConfig{}, err
+		}
+
+		for key, value := range values {
+			configMap[key] = value
+		}
+	} else if !errors.Is(err, fs.ErrNotExist) {
+		return AttackerLabConfig{}, err
+	}
+
+	for _, value := range os.Environ() {
+		key, value, found := strings.Cut(value, "=")
+		if !found {
+			continue
+		}
+
+		configMap[key] = value
+	}
+	return ParseAttackerLab(configMap)
 }
 
 func Parse(environment map[string]string, workingDirectory string) (Config, error) {
+	value, ok := environment["DOWNLOAD_SIGNING_KEY"]
+	if !ok {
+		return Config{}, errors.New("no signing key")
+	}
+
+	buffer, err := hex.DecodeString(value)
+	if len(buffer) != 32 || err != nil {
+		return Config{}, errors.New("invalid signing key")
+	}
+
+	signingKey := [32]byte(buffer)
 	port, err := parseNonNegativeInteger(valueOrDefault(environment, "PORT", strconv.Itoa(defaultPort)), "PORT")
 	if err != nil {
 		return Config{}, err
@@ -78,7 +143,7 @@ func Parse(environment map[string]string, workingDirectory string) (Config, erro
 		databasePath = filepath.Join(workingDirectory, "data", defaultDatabaseFilename)
 	}
 
-	value, err := requiredEnv(environment, "PAWPAL_API_KEY")
+	value, err = requiredEnv(environment, "PAWPAL_API_KEY")
 	if err != nil {
 		return Config{}, err
 	}
@@ -94,6 +159,7 @@ func Parse(environment map[string]string, workingDirectory string) (Config, erro
 		MaxPublicProductResults:    MaxPublicProductResults,
 		ActiveEncryptionKeyVersion: activeEncryptionKeyVersion,
 		EncryptionKeys:             encryptionKeys,
+		DownloadSigningKey:         signingKey,
 	}, nil
 }
 
@@ -227,9 +293,9 @@ func normalizeEncryptionVersion(version string) (string, error) {
 }
 
 func requiredEnv(environment map[string]string, key string) (string, error) {
-    value := environment[key]
-    if value == "" {
-        return "", fmt.Errorf("required environment variable %s is empty", key)
-    }
-    return value, nil
+	value := environment[key]
+	if value == "" {
+		return "", fmt.Errorf("required environment variable %s is empty", key)
+	}
+	return value, nil
 }

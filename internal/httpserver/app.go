@@ -2,7 +2,6 @@ package httpserver
 
 import (
 	"context"
-	"crypto/rand"
 	"database/sql"
 	"fmt"
 	"net/http"
@@ -50,6 +49,7 @@ type Options struct {
 	FixtureDirectory        string
 	TemplateDirectory       string
 	PublicDirectory         string
+	DownloadSigningKey      [32]byte
 }
 
 type Application struct {
@@ -64,7 +64,7 @@ func New(database *sql.DB, logger *logging.Logger, options Options) (*Applicatio
 	if options.FixtureDirectory == "" {
 		options.FixtureDirectory = filepath.Join(options.DataDirectory, "fixtures")
 	}
-	if options.MaxUploadBytes <= 	0 {
+	if options.MaxUploadBytes <= 0 {
 		return nil, fmt.Errorf("maximum upload size must be positive")
 	}
 	uploadDirectory := filepath.Join(options.DataDirectory, "uploads")
@@ -100,10 +100,6 @@ func New(database *sql.DB, logger *logging.Logger, options Options) (*Applicatio
 		logger,
 		unboundedPublicProductResults,
 	)
-	var downloadSigningKey [32]byte
-	if _, err := rand.Read(downloadSigningKey[:]); err != nil {
-		return nil, fmt.Errorf("generate download signing key: %w", err)
-	}
 	uploadHandler := uploads.NewHandler(
 		accountStore,
 		uploadStore,
@@ -112,7 +108,7 @@ func New(database *sql.DB, logger *logging.Logger, options Options) (*Applicatio
 		options.EncryptionKeyring,
 		uploadDirectory,
 		defaultUploadBytes,
-		downloadSigningKey,
+		options.DownloadSigningKey,
 	)
 	adminHandler := admin.NewHandler(admin.NewStore(database), accountStore, renderer, logger, imagepreview.NewService(), options.MaxUploadBytes)
 	apiHandler := api.NewHandler(accountStore, orderStore, productStore, api.NewStore(database), logger, unboundedPublicProductResults)
@@ -216,7 +212,7 @@ func New(database *sql.DB, logger *logging.Logger, options Options) (*Applicatio
 		}
 	})
 
-    dynamicHandler := CSRF(options.AppOrigin, renderer)(dynamicMux)
+	dynamicHandler := CSRF(options.AppOrigin, renderer)(dynamicMux)
 	mainMux := http.NewServeMux()
 	mainMux.HandleFunc("GET /health", func(responseWriter http.ResponseWriter, _ *http.Request) {
 		httpx.RespondWithJSON(responseWriter, http.StatusOK, map[string]any{"ok": true, "app": "bearly-secure"})
@@ -256,7 +252,7 @@ func newStaticHandler(publicRoot *os.Root) http.Handler {
 			return
 		}
 		if relativePath == "shipping-widget.js" || relativePath == "shipping-widget.css" {
-		responseWriter.Header().Set("Cross-Origin-Resource-Policy", "cross-origin")
+			responseWriter.Header().Set("Cross-Origin-Resource-Policy", "cross-origin")
 		}
 		fileServer.ServeHTTP(responseWriter, request)
 	})

@@ -244,4 +244,3 @@ func parseBody(value string) (string, bool) {
 	}
 	return value, true
 }
-	

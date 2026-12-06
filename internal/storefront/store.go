@@ -51,8 +51,8 @@ func (store *Store) ListProducts(ctx context.Context, maxResults int64) ([]Produ
 
 func (store *Store) SearchProducts(ctx context.Context, query string, maxResults int64) ([]Product, error) {
 	query = "%" + query + "%"
-	searchSQL, err := store.queries.SearchActiveProducts(ctx, dbgen.SearchActiveProductsParams{Pattern: query, MaxResults: maxResults,})
-		if err != nil {
+	searchSQL, err := store.queries.SearchActiveProducts(ctx, dbgen.SearchActiveProductsParams{Pattern: query, MaxResults: maxResults})
+	if err != nil {
 		return nil, fmt.Errorf("search products: %w", err)
 	}
 	product := mapProducts(searchSQL)

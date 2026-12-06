@@ -188,7 +188,7 @@ func makeItemViews(items []Item) []itemView {
 
 func parseQuantity(value string, minimum int64) (int64, bool) {
 	number, got := intCheck(value)
-	if got != true{
+	if got != true {
 		return 0, false
 	}
 	if math.IsNaN(number) || math.IsInf(number, 0) || number != math.Trunc(number) {

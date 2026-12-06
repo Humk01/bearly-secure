@@ -1,15 +1,14 @@
 package uploads
 
 import (
-	"fmt"
-	"strconv"
-	"strings"
-	"time"
 	"crypto/hmac"
 	"crypto/sha256"
 	"crypto/subtle"
 	"encoding/hex"
-
+	"fmt"
+	"strconv"
+	"strings"
+	"time"
 )
 
 const signedDownloadTTL = 5 * time.Minute
@@ -29,7 +28,7 @@ func VerifySignedDownload(signingKey [32]byte, fileID int64, expiresValue, signa
 	value1, _ := hex.DecodeString(serverString)
 	value2, _ := hex.DecodeString(signature)
 	if expires <= now.Unix() || subtle.ConstantTimeCompare(value1, value2) != 1 {
-    	return false
+		return false
 	}
 	return err == nil && expires > now.Unix()
 }

@@ -21,7 +21,7 @@ const defaultSessionTTL = 30 * 24 * time.Hour
 var ErrEmailExists = errors.New("an account already exists for that email")
 
 func NormalizeEmail(email string) string {
-	return strings.TrimSpace(strings.ToLower(email));
+	return strings.TrimSpace(strings.ToLower(email))
 }
 
 type User struct {

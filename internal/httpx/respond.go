@@ -29,7 +29,7 @@ func RespondWithJSON(responseWriter http.ResponseWriter, code int, payload any) 
 }
 
 func RespondWithErrorPage(responseWriter http.ResponseWriter, renderer *templates.Renderer, statusCode int, title, message string) error {
-	if statusCode >=500 {
+	if statusCode >= 500 {
 		message = "The request failed. Try again, or return to the store."
 		title = "Something Went Wrong"
 	}
