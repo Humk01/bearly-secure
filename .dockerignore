@@ -1,5 +1,25 @@
-.git
-.gitignore
-.env
+# Environment files
+.env*
+
+# Git
+.git/
+
+# Temporary files
+tmp/
+temp/
+data/tmp/
+
+# Logs
 *.log
+
+# Local databases
 data/*.sqlite
+data/*.sqlite-shm
+data/*.sqlite-wal
+
+# Bulk-import documents
+data/bulk-tax-documents/
+
+# Runtime uploads
+data/uploads/*
+!data/uploads/mystery-shack-tax-exemption.pdf
