@@ -156,7 +156,7 @@ func Parse(environment map[string]string, workingDirectory string) (Config, erro
 	if err != nil {
 		return Config{}, err
 	}
-	
+
 	return Config{
 		PawPalAPIKey:               value,
 		AppOrigin:                  appOrigin,
