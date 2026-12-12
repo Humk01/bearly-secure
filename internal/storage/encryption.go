@@ -55,7 +55,7 @@ func Decrypt(payload EncryptedPayload, key [32]byte) ([]byte, error) {
 
 	plaintext, err := gcm.Open(nil, payload.Nonce, sealed, nil)
 	if err != nil {
-		return nil, errors.New("Invalid encrypted payload") 
+		return nil, errors.New("Invalid encrypted payload")
 	}
 	return plaintext, nil
 }
