@@ -42,18 +42,18 @@ type Service struct {
 
 func NewService() *Service {
 	transport := &http.Transport{
-    Proxy:                 nil,
-    TLSHandshakeTimeout:   5 * time.Second,
-    ResponseHeaderTimeout: 5 * time.Second,
+		Proxy:                 nil,
+		TLSHandshakeTimeout:   5 * time.Second,
+		ResponseHeaderTimeout: 5 * time.Second,
 	}
-	
+
 	client := &http.Client{
-    Transport: transport,
-    Timeout:   5 * time.Second,
-	
-    CheckRedirect: func(req *http.Request, via []*http.Request) error {
-        return http.ErrUseLastResponse
-    },
+		Transport: transport,
+		Timeout:   5 * time.Second,
+
+		CheckRedirect: func(req *http.Request, via []*http.Request) error {
+			return http.ErrUseLastResponse
+		},
 	}
 	return &Service{client: client}
 }
@@ -113,7 +113,7 @@ func (service *Service) Fetch(ctx context.Context, rawURL string, maxBytes int64
 
 func allowedURL(rawURL string) (*url.URL, bool) {
 	parsed, err := url.Parse(rawURL)
-	if err != nil || parsed.Host == "" || parsed.Scheme != "https" || parsed.User != nil || parsed.Host != "storage.googleapis.com"{
+	if err != nil || parsed.Host == "" || parsed.Scheme != "https" || parsed.User != nil || parsed.Host != "storage.googleapis.com" {
 		return nil, false
 	}
 	if parsed.Path == "" {
