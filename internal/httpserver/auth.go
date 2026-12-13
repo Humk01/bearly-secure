@@ -95,6 +95,17 @@ func (handler *authHandler) Login(responseWriter http.ResponseWriter, request *h
 		return
 	}
 
+	// if the password needs to be hashed again
+	if passwords.NeedsRehash(user.PasswordHash) {
+		hash, err := passwords.Hash(password)
+		if err != nil {
+			return
+		}
+		if err = handler.accounts.UpdatePasswordHash(request.Context(), user.ID, hash); err != nil {
+			handler.internalError(responseWriter, request, err)
+			return
+		}
+	}
 	challengeToken := totpLoginChallengeToken(request)
 	if err := handler.mfa.DeleteChallenge(request.Context(), challengeToken); err != nil {
 		handler.internalError(responseWriter, request, err)
