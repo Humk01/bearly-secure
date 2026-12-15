@@ -256,9 +256,9 @@ func fixedWindowRateLimiter(options rateLimitOptions) middleware {
 	limiter := newFixedWindowLimiter(options)
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			state, allowed := limiter.consume(r)
+			state, overLimit := limiter.consume(r)
 
-			if allowed{
+			if overLimit{
 				limiter.reject(w, r, state)
 				return 
 			}
