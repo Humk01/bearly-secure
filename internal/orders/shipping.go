@@ -24,17 +24,25 @@ type serializedShippingDetails struct {
 	PostalCode *string `json:"postalCode"`
 }
 
-func EncryptShippingDetails(details ShippingDetails, _ *storage.Keyring) (string, error) {
+func EncryptShippingDetails(details ShippingDetails, keyRing *storage.Keyring) (string, error) {
 	plaintext, err := json.Marshal(details)
 	if err != nil {
 		return "", fmt.Errorf("serialize shipping details: %w", err)
 	}
-	return string(plaintext), nil
+	encryptedDetails, err := keyRing.Encrypt(plaintext)
+	if err != nil {
+		return "", fmt.Errorf("Encryption failed: %w", err)
+	}
+	return string(encryptedDetails), nil
 }
 
-func DecryptShippingDetails(serialized string, _ *storage.Keyring) (ShippingDetails, error) {
+func DecryptShippingDetails(serialized string, keyRing *storage.Keyring) (ShippingDetails, error) {
 	var details serializedShippingDetails
-	if err := json.Unmarshal([]byte(serialized), &details); err != nil || details.Name == nil || details.Address == nil || details.City == nil || details.Region == nil || details.PostalCode == nil {
+	data, err := keyRing.Decrypt(serialized)
+	if err != nil {
+		return ShippingDetails{}, fmt.Errorf("Error Decrypting Data: %w", err)
+	}
+	if err := json.Unmarshal([]byte(data), &details); err != nil || details.Name == nil || details.Address == nil || details.City == nil || details.Region == nil || details.PostalCode == nil {
 		return ShippingDetails{}, errors.New("invalid shipping details")
 	}
 	return ShippingDetails{
