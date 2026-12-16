@@ -258,11 +258,11 @@ func fixedWindowRateLimiter(options rateLimitOptions) middleware {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			state, overLimit := limiter.consume(r)
 
-			if overLimit{
+			if overLimit {
 				limiter.reject(w, r, state)
-				return 
+				return
 			}
-			
+
 			setRateLimitHeaders(w, state)
 			next.ServeHTTP(w, r)
 		})

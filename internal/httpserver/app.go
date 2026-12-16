@@ -137,6 +137,15 @@ func New(database *sql.DB, logger *logging.Logger, options Options) (*Applicatio
 	if err != nil {
 		return nil, err
 	}
+
+	// this functions runs when the ratelimiter exceeds
+	onLimit := func(responseWriter http.ResponseWriter, _ *http.Request, _ rateLimitState) {
+			responseWriter.Header().Set("Access-Control-Allow-Origin", "*")
+			httpx.RespondWithJSON(responseWriter, http.StatusTooManyRequests, map[string]string{"error": "Too many requests"})
+	
+	}
+	specificRateLimiter := fixedWindowRateLimiter(rateLimitOptions{window: time.Minute, maximum: 30, key: clientIPKeyWithTrustedProxies(options.TrustedProxyHops), onLimit: onLimit})
+
 	dynamicMux := http.NewServeMux()
 	dynamicMux.HandleFunc("GET /{$}", storefrontHandler.Storefront)
 	dynamicMux.HandleFunc("GET /search", storefrontHandler.Search)
@@ -144,8 +153,7 @@ func New(database *sql.DB, logger *logging.Logger, options Options) (*Applicatio
 	dynamicMux.HandleFunc("GET /api/account/orders", apiHandler.AccountOrders)
 	dynamicMux.HandleFunc("GET /api/orders/{id}", apiHandler.Order)
 	dynamicMux.HandleFunc("OPTIONS /api/products", apiHandler.OPTIONS)
-	dynamicMux.HandleFunc("GET /api/products", apiHandler.Products)
-	dynamicMux.HandleFunc("GET /api/integrations/warehouse/orders", apiHandler.WarehouseOrders)
+	dynamicMux.Handle("GET /api/products", specificRateLimiter(http.HandlerFunc(apiHandler.Products)))
 	dynamicMux.Handle("POST /products/{id}/reviews", parseForm(options.MaxRequestBodyBytes, renderer)(http.HandlerFunc(reviewHandler.Create)))
 	dynamicMux.HandleFunc("GET /login", authenticationHandler.LoginPage)
 	dynamicMux.Handle("POST /login", parseForm(options.MaxRequestBodyBytes, renderer)(http.HandlerFunc(authenticationHandler.Login)))
@@ -215,7 +223,7 @@ func New(database *sql.DB, logger *logging.Logger, options Options) (*Applicatio
 
 	dynamicHandler := applyMiddleware(
 		dynamicMux,
-		fixedWindowRateLimiter(rateLimitOptions{window: time.Minute, maximum: 100, key:  clientIPKeyWithTrustedProxies(options.TrustedProxyHops),}),
+		fixedWindowRateLimiter(rateLimitOptions{window: time.Minute, maximum: 100, key: clientIPKeyWithTrustedProxies(options.TrustedProxyHops)}),
 		CSRF(options.AppOrigin, renderer),
 	)
 	mainMux := http.NewServeMux()
